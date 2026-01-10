@@ -7,7 +7,7 @@ import './Dashboard.css'; // use your dashboard CSS for consistency
 
 // Truck icon for the map
 const truckIcon = L.icon({
-  iconUrl: 'https://cdn-icons-png.flaticon.com/512/743/743007.png',
+  iconUrl: 'https://www.citypng.com/public/uploads/preview/delivery-freight-black-truck-icon-download-png-701751695035832ecrif00wda.png',
   iconSize: [40, 40],
   iconAnchor: [20, 40],
 });
@@ -159,6 +159,38 @@ export default function GPSModule() {
     <MapAutoFollow position={tankerRef.current} />
   </MapContainer>
 </div>
+
+{/* === Tracking Info Section === */}
+<div className="dashboard-card tracking-info fade-in">
+  <h3>📍 Live Tanker Status</h3>
+  <p>
+    Your water tanker is currently <strong>on the way</strong>.  
+  
+  </p>
+
+  <ul className="tracking-list">
+    <li>🚚 Tanker Speed: ~40 km/h</li>
+    <li>🛰️ GPS Signal: Active</li>
+    <li>📡 Location Updates: Every 5 seconds</li>
+    <li>⏱️ ETA Accuracy: ±1 minute</li>
+  </ul>
+</div>
+
+
+
+{/* === Safety & Reliability Section === */}
+<div className="dashboard-card tracking-info fade-in">
+  <h3>✅ Safety & Reliability</h3>
+  <p>
+    Our system ensures timely delivery with
+  </p>
+  <ul className="tracking-list">
+    <li>✔️ Secure backend tracking</li>
+    <li>✔️ Automated arrival detection</li>
+    <li>✔️ Real-time customer updates</li>
+  </ul>
+</div>
+
 
 </div>
 

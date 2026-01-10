@@ -17,6 +17,35 @@ app.use(bodyParser.json());
 // ✅ IoT Routes
 app.use('/api/iot', iotRoutes);
 
+// ---------------------------
+// ✅ ESP32 Ultrasonic Integration
+// Temporary storage for latest distance (React frontend)
+let latestTankDistance = null;
+
+// Endpoint to receive distance from ESP32
+app.post('/api/iot/tank-distance', (req, res) => {
+  const { distance } = req.body;
+
+  if (distance === undefined || typeof distance !== 'number' || distance < 0) {
+    return res.status(400).json({ success: false, message: 'Invalid distance value' });
+  }
+
+  latestTankDistance = distance;
+  console.log('📡 Received distance from ESP32:', distance);
+
+  res.json({ success: true, distance });
+});
+
+// Endpoint for frontend to get latest distance
+  app.get('/api/iot/latest-distance', (req, res) => {
+  if (latestTankDistance === null) {
+    return res.status(204).json({ success: false });
+  }
+  res.json({ success: true, distance: latestTankDistance });
+  });
+
+// ---------------------------
+
 // ✅ Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI, {
   useNewUrlParser: true,
@@ -66,7 +95,6 @@ app.post('/api/auth/login', async (req, res) => {
     const jwt = require('jsonwebtoken');
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
 
-    // ✅ Include email and name
     res.json({ 
       message: 'Login successful',
       token,
@@ -78,7 +106,6 @@ app.post('/api/auth/login', async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
-
 
 let tankerLocation = { lat: 33.6844, lng: 73.0479 };
 const destination = { lat: 33.6900, lng: 73.0600 };
@@ -94,8 +121,6 @@ app.get('/api/tanker-location', (req, res) => {
 
   res.json({ location: tankerLocation });
 });
-
-
 
 // 🏡 Root route
 app.get('/', (req, res) => res.send('🚀 SmartTanker Backend is running!'));

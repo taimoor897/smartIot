@@ -23,42 +23,51 @@ export default function Dashboard() {
     navigate('/login');
   };
 
-  // ✅ Send tank level to backend for alerts
-
-
   useEffect(() => {
     const currentUser = JSON.parse(localStorage.getItem('user'));
     setUserEmail(currentUser?.email || '');
 
     const fetchDashboard = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/iot/get-level');
-        if (!res.ok) throw new Error('Failed to fetch dashboard data');
+        // Fetch latest tank distance from ESP32 route
+        const res = await fetch('http://10.221.83.1:5000/api/iot/latest-distance');
+
+        if (!res.ok) throw new Error('Failed to fetch tank distance');
 
         const data = await res.json();
-        const latest = data.data[data.data.length - 1];
+        if (!data || data.distance === undefined) return;
 
+        const distance = data.distance;
+
+        // Convert distance to tank level %
+        const MAX_TANK_HEIGHT = 100; // replace with actual tank height in cm
+        const levelPercent = Math.max(0, Math.min(100, ((MAX_TANK_HEIGHT - distance) / MAX_TANK_HEIGHT) * 100));
+
+        const latest = { level: levelPercent, distance };
         setDashboard(latest);
 
+        // ✅ Stop loading once valid data is received
+        setLoading(false);
+
+        // Update usage chart
         setUsageData(prev =>
-          [...prev.slice(-9), { time: new Date().toLocaleTimeString(), level: latest?.level || 0 }]
+          [...prev.slice(-9), { time: new Date().toLocaleTimeString(), level: latest.level }]
         );
 
+        // Randomized sensor connection status (or implement actual status later)
         setConnected(Math.random() > 0.1);
 
-        if (latest?.level < 20) {
+        // Low water level notification
+        if (latest.level < 20) {
           setNotifications(prev => [
             { id: Date.now(), msg: '⚠️ Low Water Level Detected!' },
             ...prev.slice(0, 4),
           ]);
         }
-
-       
       } catch (err) {
         console.error('❌ Dashboard fetch error:', err);
         setError('Failed to load dashboard. Please try again.');
-      } finally {
-        setLoading(false);
+        setLoading(false); // ✅ Stop loading even if there is an error
       }
     };
 
@@ -143,75 +152,65 @@ export default function Dashboard() {
               )}
             </div>
           </>
-          
         )}
 
-
-
-
         {/* === Booking History === */}
-<div className="dashboard-history">
-  <h2>Booking History</h2>
-  <ul className="booking-list">
-    <li className="booking-item">
-      <div className="booking-info">
-        <i className="fa-solid fa-calendar-day booking-icon"></i>
-        <div>
-          <p className="order-date">Oct 30, 2025 — 3:42 PM</p>
-          <p className="order-id">Order #TKR-1024</p>
+        <div className="dashboard-history">
+          <h2>Booking History</h2>
+          <ul className="booking-list">
+            <li className="booking-item">
+              <div className="booking-info">
+                <i className="fa-solid fa-calendar-day booking-icon"></i>
+                <div>
+                  <p className="order-date">Oct 30, 2025 - 3:42 PM</p>
+                  <p className="order-id">Order #TKR-1024</p>
+                </div>
+              </div>
+              <span className="order-status completed">Completed</span>
+            </li>
+
+            <li className="booking-item">
+              <div className="booking-info">
+                <i className="fa-solid fa-calendar-day booking-icon"></i>
+                <div>
+                  <p className="order-date">Oct 25, 2025 - 11:20 AM</p>
+                  <p className="order-id">Order #TKR-1019</p>
+                </div>
+              </div>
+              <span className="order-status pending">Pending</span>
+            </li>
+
+            <li className="booking-item">
+              <div className="booking-info">
+                <i className="fa-solid fa-calendar-day booking-icon"></i>
+                <div>
+                  <p className="order-date">Oct 15, 2025  2:18 PM</p>
+                  <p className="order-id">Order #TKR-1005</p>
+                </div>
+              </div>
+              <span className="order-status canceled">Canceled</span>
+            </li>
+          </ul>
         </div>
-      </div>
-      <span className="order-status completed">Completed</span>
-    </li>
 
-    <li className="booking-item">
-      <div className="booking-info">
-        <i className="fa-solid fa-calendar-day booking-icon"></i>
-        <div>
-          <p className="order-date">Oct 25, 2025 — 11:20 AM</p>
-          <p className="order-id">Order #TKR-1019</p>
+        {/* === Quick Action Buttons === */}
+        <div className="dashboard-card quick-action">
+          <button
+            className="book-btn"
+            onClick={() => navigate('/booking')}
+          >
+            Request Tanker
+          </button>
         </div>
-      </div>
-      <span className="order-status pending">Pending</span>
-    </li>
-
-    <li className="booking-item">
-      <div className="booking-info">
-        <i className="fa-solid fa-calendar-day booking-icon"></i>
-        <div>
-          <p className="order-date">Oct 15, 2025 — 2:18 PM</p>
-          <p className="order-id">Order #TKR-1005</p>
+        <div className="dashboard-card quick-action" style={{ display: 'flex', justifyContent: 'center', gap: '20px', flexWrap: 'wrap' }}>
+          <button
+            className="book-btn"
+            onClick={() => navigate('/gpstracking')}
+            style={{ background: '#28a745' }}
+          >
+            Track Tanker
+          </button>
         </div>
-      </div>
-      <span className="order-status canceled">Canceled</span>
-    </li>
-  </ul>
-</div>
-
-{/* === Quick Action (Request Tanker) === */}
-<div className="dashboard-card quick-action">
-  <button
-    className="book-btn"
-    onClick={() => navigate('/booking')}
-  >
-    Request Tanker
-  </button>
-</div>
-{/* === Quick Action Buttons === */}
-<div className="dashboard-card quick-action" style={{ display: 'flex', justifyContent: 'center', gap: '20px', flexWrap: 'wrap' }}>
- 
-
-  <button
-    className="book-btn"
-    onClick={() => navigate('/gpstracking')}
-    style={{ background: '#28a745' }}
-  >
-    Track Tanker
-  </button>
-</div>
-
-
-
       </div>
     </div>
   );

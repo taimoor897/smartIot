@@ -562,6 +562,68 @@
     box-shadow: 0 0 0 0 rgba(0, 123, 255, 0);
   }
 }
+/* ===== GPS PAGE ENHANCEMENTS ===== */
+
+.map-card {
+  animation: zoomIn 0.8s ease;
+}
+
+.tracking-info {
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+.tracking-list {
+  margin-top: 10px;
+  padding-left: 20px;
+}
+
+.tracking-list li {
+  margin-bottom: 6px;
+}
+
+/* Animations */
+.fade-in {
+  animation: fadeIn 1s ease forwards;
+}
+
+.slide-up {
+  animation: slideUp 0.8s ease forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 
 
 
